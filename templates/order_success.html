@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed | ShopEase{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="confirmation-panel text-center">
+        <i class="bi bi-check-circle-fill confirmation-icon"></i>
+        <h1 class="fw-bold mt-3">Order Confirmed</h1>
+        <p class="text-muted">Thank you, {{ order.full_name }}. Your order #{{ order.id }} has been placed.</p>
+        <div class="order-meta">
+            <span>Status: <strong>{{ order.status }}</strong></span>
+            <span>Total: <strong>${{ order.total_amount }}</strong></span>
+        </div>
+        <a class="btn btn-primary mt-4" href="{% url 'profile' %}">View Order History</a>
+    </div>
+
+    <div class="table-responsive cart-table mt-5">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ item.price }}</td>
+                        <td>${{ item.subtotal }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Checkout | ShopEase{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <h1 class="h2 fw-bold mb-4">Checkout</h1>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form method="post" class="checkout-form needs-validation" novalidate>
+                {% csrf_token %}
+                <h2 class="h5 fw-bold mb-3">Shipping Address</h2>
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="{% if field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <button class="btn btn-primary btn-lg mt-4" type="submit">Place Order</button>
+            </form>
+        </div>
+        <div class="col-lg-5">
+            <div class="order-summary">
+                <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+                {% for item in items %}
+                    <div class="summary-line">
+                        <div>
+                            <span class="fw-semibold">{{ item.product.name }}</span>
+                            <small class="d-block text-muted">Qty {{ item.quantity }}</small>
+                        </div>
+                        <strong>${{ item.subtotal }}</strong>
+                    </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between fs-5">
+                    <span>Total</span>
+                    <strong>${{ cart.total_price }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

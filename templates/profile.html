@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Profile | ShopEase{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="profile-header mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h1>
+            <p class="text-muted mb-0">{{ user.email }}</p>
+        </div>
+        <div class="profile-stat">
+            <span>Total Spent</span>
+            <strong>${{ total_spent }}</strong>
+        </div>
+    </div>
+
+    <h2 class="h4 fw-bold mb-3">Order History</h2>
+    {% if orders %}
+        <div class="accordion orders-accordion" id="ordersAccordion">
+            {% for order in orders %}
+                <div class="accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#order{{ order.id }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="order{{ order.id }}">
+                            Order #{{ order.id }} | {{ order.created_at|date:"M d, Y" }} | {{ order.status }} | ${{ order.total_amount }}
+                        </button>
+                    </h3>
+                    <div id="order{{ order.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#ordersAccordion">
+                        <div class="accordion-body">
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Qty</th>
+                                            <th>Price</th>
+                                            <th>Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in order.items.all %}
+                                            <tr>
+                                                <td>{{ item.product.name }}</td>
+                                                <td>{{ item.quantity }}</td>
+                                                <td>${{ item.price }}</td>
+                                                <td>${{ item.subtotal }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">No orders yet. <a class="btn btn-primary ms-sm-3 mt-3 mt-sm-0" href="{% url 'product_list' %}">Browse Products</a></div>
+    {% endif %}
+</section>
+{% endblock %}

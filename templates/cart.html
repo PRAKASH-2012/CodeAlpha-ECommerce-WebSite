@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Cart | ShopEase{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <h1 class="h2 fw-bold mb-4">Shopping Cart</h1>
+    {% if items %}
+        <div class="table-responsive cart-table">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="cart-thumb">
+                                        {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                        {% else %}
+                                            <img src="https://images.unsplash.com/photo-1607083206968-13611e3d76db?auto=format&fit=crop&w=300&q=80" alt="{{ item.product.name }}">
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <a class="fw-semibold text-dark" href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                                        <div class="text-muted small">{{ item.product.category.name }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${{ item.product.price }}</td>
+                            <td>
+                                <form method="post" action="{% url 'update_cart' item.id %}" class="quantity-form">
+                                    {% csrf_token %}
+                                    <div class="quantity-control compact">
+                                        <button type="button" class="btn btn-outline-secondary quantity-minus" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+                                        <input class="form-control quantity-input" type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}">
+                                        <button type="button" class="btn btn-outline-secondary quantity-plus" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+                                    </div>
+                                    <button class="btn btn-sm btn-link px-0 mt-1" type="submit">Update</button>
+                                </form>
+                            </td>
+                            <td class="fw-semibold">${{ item.subtotal }}</td>
+                            <td>
+                                <form method="post" action="{% url 'remove_from_cart' item.id %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="cart-summary ms-auto mt-4">
+            <div class="d-flex justify-content-between mb-2">
+                <span>Total Items</span>
+                <strong>{{ cart.total_items }}</strong>
+            </div>
+            <div class="d-flex justify-content-between fs-5">
+                <span>Total</span>
+                <strong>${{ cart.total_price }}</strong>
+            </div>
+            <a class="btn btn-primary w-100 mt-3" href="{% url 'checkout' %}">Proceed To Checkout</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            Your cart is empty.
+            <a href="{% url 'product_list' %}" class="btn btn-primary ms-sm-3 mt-3 mt-sm-0">Start Shopping</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | ShopEase{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="row g-5 align-items-start">
+        <div class="col-lg-6">
+            <div class="detail-image">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <img src="https://images.unsplash.com/photo-1607083206968-13611e3d76db?auto=format&fit=crop&w=1000&q=80" alt="{{ product.name }}">
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <span class="badge text-bg-light mb-3">{{ product.category.name }}</span>
+            <h1 class="fw-bold">{{ product.name }}</h1>
+            <p class="display-6 text-primary fw-semibold">${{ product.price }}</p>
+            <p class="text-muted">{{ product.description }}</p>
+            <p class="{% if product.stock > 0 %}text-success{% else %}text-danger{% endif %} fw-semibold">
+                {% if product.stock > 0 %}{{ product.stock }} in stock{% else %}Out of stock{% endif %}
+            </p>
+            <form method="post" action="{% url 'add_to_cart' product.id %}" class="add-cart-form">
+                {% csrf_token %}
+                <div class="quantity-control mb-3">
+                    <button type="button" class="btn btn-outline-secondary quantity-minus" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+                    <input class="form-control quantity-input" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                    <button type="button" class="btn btn-outline-secondary quantity-plus" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+                </div>
+                <button class="btn btn-primary btn-lg" type="submit" {% if product.stock == 0 %}disabled{% endif %}>
+                    <i class="bi bi-cart-plus me-1"></i>Add To Cart
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% if related_products %}
+<section class="container pb-5">
+    <h2 class="section-title mb-4">Related Products</h2>
+    <div class="row g-4">
+        {% for product in related_products %}
+            {% include "partials/product_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
